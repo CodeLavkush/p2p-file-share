@@ -1,5 +1,5 @@
 // Socket.IO client
-const socket = io(); // replace with your deployed server URL
+const socket = io("https://p2p-file-share-4l5o.onrender.com/"); // replace with your deployed server URL
 
 let pc = null;
 let dataChannel = null;
