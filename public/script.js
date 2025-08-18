@@ -1,49 +1,51 @@
-// Frontend script.js
-
-// Replace with your Render server URL
-const socket = io("https://p2p-file-share-4l5o.onrender.com");
+// Socket.IO client
+const socket = io("https://p2p-file-share-4l5o.onrender.com"); // replace with your deployed server URL
 
 let pc = null;
 let dataChannel = null;
 let receivedBuffers = [];
 let remoteId = null;
+let fileMeta = null;
 
-// Elements
+// Buttons
 const sendBtn = document.getElementById("sendFile");
-const roomInput = document.getElementById("room");
-const fileInput = document.getElementById("fileInput");
-const statusDiv = document.getElementById("status");
-const downloadLink = document.getElementById("downloadLink");
-
 sendBtn.disabled = true;
-
-// Prevent multiple joins
-let joined = false;
 
 // Join Room
 document.getElementById("join").onclick = () => {
-  const room = roomInput.value.trim();
+  const room = document.getElementById("room").value.trim();
   if (!room) return alert("Enter room ID!");
-  if (joined) return alert("Already joined a room!");
 
-  joined = true;
   setupConnection();
   socket.emit("join", room);
+  console.log(`Joined room: ${room}`);
 };
 
-// Setup PeerConnection with STUN+TURN
+// Setup WebRTC PeerConnection with STUN
 const setupConnection = () => {
+  if (pc) return;
+
+  // pc = new RTCPeerConnection({
+  //   iceServers: [
+  //     { urls: "stun:stun.l.google.com:19302" },
+  //     { urls: "stun:stun1.l.google.com:19302" }
+  //   ]
+  // });
   pc = new RTCPeerConnection({
-    iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" },
-      {
-        urls: "turn:numb.viagenie.ca",
-        credential: "muazkh",
-        username: "webrtc@live.com"
-      }
-    ]
-  });
+  iceServers: [
+    // STUN servers (free, from Google)
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+
+    // TURN server (relays traffic if direct P2P fails)
+    {
+      urls: "turn:numb.viagenie.ca",
+      credential: "muazkh",       // public demo TURN server credential
+      username: "webrtc@live.com" // public demo TURN server username
+    }
+  ]
+});
+
 
   // ICE Candidates
   pc.onicecandidate = event => {
@@ -52,20 +54,10 @@ const setupConnection = () => {
     }
   };
 
-  // DataChannel for receiving (non-initiator)
+  // Receiver waits for DataChannel
   pc.ondatachannel = event => {
     dataChannel = event.channel;
     setupDataChannel();
-  };
-
-  // Connection state for status
-  pc.oniceconnectionstatechange = () => {
-    if (pc.iceConnectionState === "checking") statusDiv.textContent = "Connecting...";
-    else if (pc.iceConnectionState === "connected") statusDiv.textContent = "Connected! You can send files.";
-    else if (["disconnected", "failed"].includes(pc.iceConnectionState)) {
-      statusDiv.textContent = "Connection failed.";
-      sendBtn.disabled = true;
-    }
   };
 };
 
@@ -76,27 +68,41 @@ const setupDataChannel = () => {
   dataChannel.binaryType = "arraybuffer";
 
   dataChannel.onopen = () => {
-    console.log("DataChannel open!");
+    console.log("DataChannel is open!");
     sendBtn.disabled = false;
-    statusDiv.textContent = "Connected! You can send files.";
   };
 
-  dataChannel.onmessage = event => receivedBuffers.push(event.data);
+  dataChannel.onmessage = event => {
+    if (!fileMeta) {
+      // First message is metadata
+      try {
+        fileMeta = JSON.parse(new TextDecoder().decode(event.data));
+        receivedBuffers = [];
+      } catch (err) {
+        console.error("Error parsing file metadata:", err);
+      }
+    } else {
+      receivedBuffers.push(event.data);
+    }
+  };
 
   dataChannel.onclose = () => {
-    const blob = new Blob(receivedBuffers);
+    if (!fileMeta) return;
+    const blob = new Blob(receivedBuffers, { type: fileMeta.type });
     const url = URL.createObjectURL(blob);
-    downloadLink.href = url;
-    downloadLink.style.display = "block";
-    downloadLink.download = "received_file";
+    const link = document.getElementById("downloadLink");
+    link.href = url;
+    link.style.display = "block";
+    link.download = fileMeta.name;
+    fileMeta = null;
   };
 };
 
-// Signaling
+// Signaling events
 socket.on("joined", id => {
   remoteId = id;
   console.log("You are initiator");
-  createDataChannel(); // initiator creates DataChannel
+  createDataChannel();
   createOffer();
 });
 
@@ -104,23 +110,23 @@ socket.on("signal", async ({ from, signal }) => {
   remoteId = from;
   if (!pc) return;
 
-  try {
-    if (signal.sdp) {
-      // Only set remote description if not already set
-      if (!pc.currentRemoteDescription) {
-        await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-
-        if (signal.sdp.type === "offer") {
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          socket.emit("signal", { target: remoteId, signal: { sdp: pc.localDescription } });
-        }
+  if (signal.sdp) {
+    try {
+      await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
+      if (signal.sdp.type === "offer") {
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit("signal", { target: remoteId, signal: { sdp: pc.localDescription } });
       }
-    } else if (signal.candidate) {
-      await pc.addIceCandidate(signal.candidate);
+    } catch (err) {
+      console.error("setRemoteDescription error:", err);
     }
-  } catch (err) {
-    console.error("Signaling error:", err);
+  } else if (signal.candidate) {
+    try {
+      await pc.addIceCandidate(signal.candidate);
+    } catch (err) {
+      console.error("addIceCandidate error:", err);
+    }
   }
 });
 
@@ -131,7 +137,7 @@ const createDataChannel = () => {
   setupDataChannel();
 };
 
-// Create Offer
+// Create WebRTC Offer
 const createOffer = async () => {
   if (!pc) return;
   try {
@@ -149,12 +155,16 @@ sendBtn.onclick = () => {
     return alert("Connection not ready! Wait a few seconds.");
   }
 
-  const file = fileInput.files[0];
+  const file = document.getElementById("fileInput").files[0];
   if (!file) return alert("Select a file!");
 
   const chunkSize = 64 * 1024; // 64KB
   const reader = new FileReader();
   let offset = 0;
+
+  // Send metadata first
+  const meta = JSON.stringify({ name: file.name, type: file.type, size: file.size });
+  dataChannel.send(new TextEncoder().encode(meta));
 
   const readSlice = o => {
     const slice = file.slice(o, o + chunkSize);
@@ -165,7 +175,7 @@ sendBtn.onclick = () => {
     dataChannel.send(e.target.result);
     offset += e.target.result.byteLength;
     if (offset < file.size) readSlice(offset);
-    else dataChannel.close(); // Done sending
+    else dataChannel.close();
   };
 
   readSlice(0);
