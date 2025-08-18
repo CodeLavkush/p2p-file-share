@@ -1,14 +1,15 @@
-// Frontend script.js
+// script.js (Frontend)
 
-// Replace with your Render server URL
-const socket = io("https://p2p-file-share-4l5o.onrender.com/");
+// Replace with your deployed Render server URL
+const socket = io("https://p2p-file-share-4l5o.onrender.com");
 
 let pc = null;
 let dataChannel = null;
 let receivedBuffers = [];
 let remoteId = null;
+let joined = false;
 
-// Elements
+// DOM elements
 const sendBtn = document.getElementById("sendFile");
 const roomInput = document.getElementById("room");
 const fileInput = document.getElementById("fileInput");
@@ -17,21 +18,19 @@ const downloadLink = document.getElementById("downloadLink");
 
 sendBtn.disabled = true;
 
-// Prevent multiple joins
-let joined = false;
-
 // Join Room
 document.getElementById("join").onclick = () => {
   const room = roomInput.value.trim();
   if (!room) return alert("Enter room ID!");
   if (joined) return alert("Already joined a room!");
-
   joined = true;
+
   setupConnection();
   socket.emit("join", room);
+  statusDiv.textContent = "Connecting...";
 };
 
-// Setup PeerConnection with STUN+TURN
+// Setup WebRTC PeerConnection with STUN+TURN
 const setupConnection = () => {
   pc = new RTCPeerConnection({
     iceServers: [
@@ -52,17 +51,18 @@ const setupConnection = () => {
     }
   };
 
-  // DataChannel for receiving (non-initiator)
+  // DataChannel for receiver
   pc.ondatachannel = event => {
     dataChannel = event.channel;
     setupDataChannel();
   };
 
-  // Connection state for status
+  // Connection status
   pc.oniceconnectionstatechange = () => {
-    if (pc.iceConnectionState === "checking") statusDiv.textContent = "Connecting...";
-    else if (pc.iceConnectionState === "connected") statusDiv.textContent = "Connected! You can send files.";
-    else if (["disconnected", "failed"].includes(pc.iceConnectionState)) {
+    const state = pc.iceConnectionState;
+    if (state === "checking") statusDiv.textContent = "Connecting...";
+    else if (state === "connected") statusDiv.textContent = "Connected! You can send files.";
+    else if (state === "disconnected" || state === "failed") {
       statusDiv.textContent = "Connection failed.";
       sendBtn.disabled = true;
     }
@@ -96,7 +96,7 @@ const setupDataChannel = () => {
 socket.on("joined", id => {
   remoteId = id;
   console.log("You are initiator");
-  createDataChannel(); // initiator creates DataChannel
+  createDataChannel();
   createOffer();
 });
 
@@ -106,10 +106,8 @@ socket.on("signal", async ({ from, signal }) => {
 
   try {
     if (signal.sdp) {
-      // Only set remote description if not already set
       if (!pc.currentRemoteDescription) {
         await pc.setRemoteDescription(new RTCSessionDescription(signal.sdp));
-
         if (signal.sdp.type === "offer") {
           const answer = await pc.createAnswer();
           await pc.setLocalDescription(answer);
