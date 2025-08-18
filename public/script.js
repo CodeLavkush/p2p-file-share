@@ -25,12 +25,27 @@ document.getElementById("join").onclick = () => {
 const setupConnection = () => {
   if (pc) return;
 
+  // pc = new RTCPeerConnection({
+  //   iceServers: [
+  //     { urls: "stun:stun.l.google.com:19302" },
+  //     { urls: "stun:stun1.l.google.com:19302" }
+  //   ]
+  // });
   pc = new RTCPeerConnection({
-    iceServers: [
-      { urls: "stun:stun.l.google.com:19302" },
-      { urls: "stun:stun1.l.google.com:19302" }
-    ]
-  });
+  iceServers: [
+    // STUN servers (free, from Google)
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+
+    // TURN server (relays traffic if direct P2P fails)
+    {
+      urls: "turn:numb.viagenie.ca",
+      credential: "muazkh",       // public demo TURN server credential
+      username: "webrtc@live.com" // public demo TURN server username
+    }
+  ]
+});
+
 
   // ICE Candidates
   pc.onicecandidate = event => {
