@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>P2P File Sharing</title>
+</head>
+<body>
+  <h2>File Sharing </h2>
+
+  <input type="text" id="room" placeholder="Enter Room ID">
+  <button id="join">Join Room</button>
+
+  <input type="file" id="fileInput">
+  <button id="sendFile">Send File</button>
+
+  <h3>Received File:</h3>
+  <a id="downloadLink" href="#" download style="display:none">Download</a>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
