@@ -150,3 +150,56 @@ button:hover {
     padding: 10px;
   }
 }
+/* For tablets */
+@media (max-width: 1024px) {
+  .container {
+    padding: 1.5rem;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+  .download-link {
+    font-size: 1rem;
+    padding: 8px 14px;
+  }
+}
+
+/* For small tablets / large phones */
+@media (max-width: 768px) {
+  h1 {
+    font-size: 1.8rem;
+  }
+  .download-link {
+    font-size: 0.95rem;
+    padding: 7px 12px;
+  }
+  input, textarea {
+    font-size: 0.9rem;
+    padding: 10px;
+  }
+  .container {
+    padding: 1rem;
+  }
+}
+
+/* For small phones */
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.5rem;
+    text-align: center;
+  }
+  .download-link {
+    display: block;
+    margin: 10px auto;
+    width: 90%;
+    font-size: 0.9rem;
+    padding: 10px;
+  }
+  input, textarea {
+    width: 100%;
+    font-size: 0.85rem;
+  }
+  .container {
+    padding: 0.8rem;
+  }
+}
