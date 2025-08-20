@@ -1,23 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>P2P File Sharing</title>
-</head>
-<body>
-  <h2>File Sharing </h2>
+  <head>
+    <meta charset="UTF-8" />
+    <title>P2P File Sharing</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <h2>File Sharing</h2>
 
-  <div id="status"></div>
-  <input type="text" id="room" placeholder="Enter Room ID">
-  <button id="join">Join Room</button>
+      <div id="status"></div>
 
-  <input type="file" id="fileInput">
-  <button id="sendFile">Send File</button>
+      <input type="text" id="room" placeholder="Enter Room ID" />
+      <button id="join">Join Room</button>
 
-  <h3>Received File:</h3>
-  <a id="downloadLink" href="#" download style="display:none">Download</a>
+      <input type="file" id="fileInput" />
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="script.js"></script>
-</body>
+      <button id="sendFile">Send File</button>
+
+      <h3>Received File:</h3>
+      <a id="downloadLink" href="#" download style="display: none">Download</a>
+    </div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="script.js"></script>
+    <canvas id="backgroundCanvas"></canvas>
+    <script src="background.js"></script>
+  </body>
 </html>
