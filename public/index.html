@@ -2,28 +2,99 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>P2P File Sharing</title>
-    <link rel="stylesheet" href="./style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>P2P File Share - Home</title>
+    <link rel="stylesheet" href="./app.css" />
   </head>
   <body>
-    <div class="app">
-      <h2>File Sharing</h2>
+    <header class="header">
+      <div class="logo">📂 P2P Share</div>
+      <nav class="nav">
+        <a href="#features">Features</a>
+        <a href="#working">Working flow</a>
+        <a href="#faq">FAQ</a>
+        <a href="#about">About</a>
+        <a href="./app.html" class="get-started">Get Started</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div class="hero-content">
+        <h1>Fast & Secure <span>P2P File Sharing</span></h1>
+        <p>
+          Share files directly between devices without any server storage.
+          Simple and secure.
+        </p>
+        <a href="./app.html" class="cta">Start Sharing</a>
+      </div>
+    </section>
 
-      <div id="status"></div>
+    <section id="features" class="features">
+      <h2>Features</h2>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h3>🔒 Secure</h3>
+          <p>
+            Your files never touch our server. due to peer-to-peer encryption.
+          </p>
+        </div>
+        <div class="feature-card">
+          <h3>⚡ Fast</h3>
+          <p>Direct transfer between devices.</p>
+        </div>
+        <div class="feature-card">
+          <h3>📱 Cross-Platform</h3>
+          <p>Works on mobile, desktop, and tablets with just a browser.</p>
+        </div>
+        <div class="feature-card">
+          <h3>🌍 Global</h3>
+          <p>Share files anywhere in the world with just a Room ID.</p>
+        </div>
+      </div>
+    </section>
 
-      <input type="text" id="room" placeholder="Enter Room ID" />
-      <button id="join">Join Room</button>
+    <!-- How It Works -->
+    <section id="working" class="how-it-works">
+      <h2>How It Works</h2>
+      <div class="steps">
+        <div class="step">1. Create a Room ID and join the room</div>
+        <div class="step">2. Share the Room ID with another device</div>
+        <div class="step">3. Send & Receive files instantly</div>
+      </div>
+    </section>
 
-      <input type="file" id="fileInput" />
+    <section id="faq" class="section faq">
+      <h2>FAQ</h2>
+      <details>
+        <summary>Do my files ever touch your server?</summary>
+        <p>
+          No. Transfers happen P2P via WebRTC. The server only signals peers to
+          connect.
+        </p>
+      </details>
+      <details>
+        <summary>Is it mobile friendly?</summary>
+        <p>Yes. The entire UI is comfortable for phones and tablets.</p>
+      </details>
+      <details>
+        <summary>What tech does it use?</summary>
+        <p>
+          WebRTC for P2P data channels, likely Socket.IO (or similar) for
+          signaling, and a lightweight UI.
+        </p>
+      </details>
+    </section>
 
-      <button id="sendFile">Send File</button>
+    <section id="about" class="about">
+      <h2>About</h2>
+      <p>
+        This is a real-time peer-to-peer file sharing platform built with
+        <b>WebRTC</b> technology. It allows users to send and receive files
+        securely without uploading them to a server.
+      </p>
+    </section>
 
-      <h3>Received File:</h3>
-      <a id="downloadLink" href="#" download style="display: none">Download</a>
-    </div>
-    <script src="/socket.io/socket.io.js"></script>
-    <script type="module" src="script.js"></script>
-    <canvas id="backgroundCanvas"></canvas>
-    <script src="background.js"></script>
+    <footer class="footer">
+      <p>P2P File Share © 2025</p>
+    </footer>
   </body>
 </html>
