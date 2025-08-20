@@ -64,11 +64,11 @@ h3 {
   background: rgba(255, 235, 59, 0.15);
   color: #ffeb3b;
   font-weight: 500;
- display: none;  /*hidden until JS updates it */
+ /* display: none;  hidden until JS updates it */
 }
-#status.active {
+/* #status.active {
   display: block;
-}
+} */
 
 /* Inputs */
 input[type="text"],
